@@ -1898,6 +1898,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       variantAction === "unsnooze"
         ? props.snoozeSupported
         : props.settlementSupported || (variantAction !== "unsettle" && showSnoozeButton);
+    // Folder rows have an empty indent left of the title. The status icon sits there, so hover
+    // controls and jump hints in the right slot never hide it, and the slot keeps the time.
+    const statusInGutter = inFolder && !outline && topStatus !== null && !pendingSync;
     return (
       <li
         data-thread-item={threadKey}
@@ -1980,6 +1983,22 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             />
           }
         >
+          {statusInGutter ? (
+            <SharedTooltipTrigger
+              render={
+                <span
+                  className={cn(
+                    "absolute start-0 top-0 flex h-9 w-9 items-center justify-center",
+                    topStatus.className,
+                  )}
+                />
+              }
+              side="top"
+              label={topStatus.label}
+            >
+              <TopStatusIcon icon={topStatus.icon} />
+            </SharedTooltipTrigger>
+          ) : null}
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
             {inFolder ? null : (
@@ -2053,7 +2072,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       <AlarmClockIcon aria-hidden className="size-3" />
                       <SnoozeWakeLabel snoozedUntil={props.snoozedUntil} />
                     </span>
-                  ) : (inFolder || isWokeStatus) && topStatus ? (
+                  ) : (inFolder || isWokeStatus) && topStatus && !statusInGutter ? (
                     // Folder rows have no status line, so the status takes the time slot.
                     // Outline rows keep the room for the title and show the icon alone.
                     <span
